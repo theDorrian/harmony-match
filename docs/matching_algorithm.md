@@ -1,0 +1,10 @@
+# Alignment index v1.0
+
+1. Start with verified profiles. Exclude self, either block, either rejection, existing pairs and already sent interests. Both adults must be active, unpaused, within each other’s age ranges and compatible on city restrictions, requested partner and relationship intent.
+2. Evaluate each preference against the other answer. MUST_HAVE rejects a missing or mismatched answer. DEAL_BREAKER rejects missing or prohibited values. NICE_TO_HAVE uses full weight. FLEXIBLE halves weight. Importance runs from 1 to 5.
+3. Single choices and scenarios use set membership. A desired partner answer can differ from the evaluator’s own. Scales and numbers lose distance outside the acceptable interval divided by 6 or 7. Multiple answers use intersection over union. Mandatory sets require all specified elements and prohibited sets reject any overlap. Ranking compares matching positions. Free text is never scored.
+4. In each dimension compute sum(weight × fit) / sum(weight). An absent candidate answer contributes zero to a stated preference. Unstated preferences contribute no agreement. Average the available dimensions with matching_weights to obtain S(A,B). Repeat in reverse.
+5. Coverage divides comparable answers by all non-sensitive scored questions plus the evaluator’s answered sensitive questions. Either direction below 55% gives insufficient data, including zero effective weight. Both directional scores must reach 0.56.
+6. The displayed index is 100 × √(S(A,B) × S(B,A)), rounded to one decimal. Category indices use the same geometric mean. Ties break on opaque ID. Present up to five areas scoring at least 60, areas below 70 and two discussion prompts from the lowest rated areas. No result estimates attraction or marriage success.
+
+For example, 0.81 and 1.0 produce 90 points. New scoring rules require a new version, a migration of its config and weights, and regression fixtures. Reproduction requires the same profile, catalog, answers, preferences, version and weights. The app intentionally invalidates old scores after edits and does not archive deleted personal inputs.
