@@ -199,7 +199,7 @@ def seed(c, count=1000):
             .returning(users.c.id)
         )
         if not i:
-            c.execute(identity.insert().values(uid=uid, email="demo@harmony.test"))
+            c.execute(identity.insert().values(uid=uid, email="harmony.demo@example.com"))
         c.execute(verified.insert().values(uid=uid))
         pid = c.scalar(profiles.insert().values(uid=uid, **p).returning(profiles.c.id))
         save(c, pid, data)
