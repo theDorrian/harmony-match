@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localonly}
+    volumes: [database:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:55439:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+      retries: 25
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-localonly}@db/postgres
+      SECRET_DIR: /keys
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      FERNET_KEY: ${FERNET_KEY:-}
+      SEED: ${SEED:-42}
+    volumes: [keys:/keys]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  keys:
+  database:
