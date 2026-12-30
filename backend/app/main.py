@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request, Response, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, EmailStr, Field, TypeAdapter, ConfigDict
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from argon2.exceptions import VerificationError
 from .db import *
 from .matching import compare, rank, eligible, VERSION
@@ -251,6 +251,7 @@ def validate(q, v):
 @app.post("/save")
 def update(d: Update, c=DB, u=User):
     check(d.profile.lo <= d.profile.hi, 422)
+    c.execute(s.select(profiles.c.id).filter_by(uid=u.id).with_for_update()).all()
     qs = {q["id"]: q for q in catalog(c)}
     for key, v in d.data.items():
         check(key in qs and (d.sensitive or not qs[key]["sensitive"]), 422)
@@ -395,6 +396,8 @@ def state(c=DB, u=User):
 def discover(c=DB, u=User):
     p = mine(c, u)
     c.execute(users.update().filter_by(id=u.id).values(seen=now()))
+    if p.paused:
+        return dict(cards=[], status="paused")
     cards, status = recommendations(
         c, p, catalog(c), load(c, [p.id])[p.id], {x.id: x for x in people(c)}
     )
@@ -450,7 +453,7 @@ def act(d: Action, c=DB, u=User):
             check(eligible(mine(c, u), target) and person.active)
             check(not one(c, recs, **rev, status="skip"))
             put(c, interests, **pair)
-            if person.demo and not one(c, interests, **rev):
+            if person.demo and not person.password and not one(c, interests, **rev):
                 put(c, interests, **rev, share=True)
             if one(c, interests, **rev):
                 thread = c.scalar(

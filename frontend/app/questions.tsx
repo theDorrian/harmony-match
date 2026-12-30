@@ -195,10 +195,12 @@ const why = [
 export default function Questions({
   s,
   go,
+  refresh,
   done,
 }: {
   s: State;
   go: Go;
+  refresh: () => Promise<void>;
   done: () => Promise<void>;
 }) {
   const t = useT();
@@ -238,7 +240,10 @@ export default function Questions({
       E(false);
       await request("save", { profile: s.profile, sensitive, data });
       if (n >= sections.length) await done();
-      else N(n);
+      else {
+        await refresh();
+        N(n);
+      }
       window.scrollTo(0, 0);
     });
   }

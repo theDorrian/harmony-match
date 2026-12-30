@@ -38,6 +38,7 @@ function Chart({ values }: { values: (number | null)[] }) {
         />
         <PolarRadiusAxis domain={[0, 100]} axisLine={false} tick={false} />
         <Radar
+          isAnimationActive={false}
           dataKey="value"
           stroke="#991b35"
           fill="#b65167"
@@ -213,6 +214,7 @@ export default function Workspace({
     };
   }, [tab, s]);
   const nav = (i: number) => {
+    if (i > 1) C(undefined);
     T(i);
     window.scrollTo(0, 0);
   };
@@ -302,7 +304,7 @@ export default function Workspace({
             </article>
             <article>
               <h3>{t("Recent activity|Последние действия")}</h3>
-              {s.activity.map((x, i) => (
+              {Array.from(new Set(s.activity)).map((x, i) => (
                 <p key={i}>{t(events[x] || x)}</p>
               ))}
               <hr />
@@ -448,6 +450,7 @@ export default function Workspace({
       )}
       {tab === 3 && (
         <Questions
+          refresh={refresh}
           s={s}
           go={go}
           done={async () => {
@@ -463,7 +466,11 @@ export default function Workspace({
             onSubmit={(e) => {
               e.preventDefault();
               go(async () => {
-                await request("save", { ...s, profile: p });
+                await request("save", {
+                  data: s.data,
+                  sensitive: s.sensitive,
+                  profile: p,
+                });
                 await refresh();
                 nav(0);
               });

@@ -36,6 +36,8 @@ export default function Page() {
   useEffect(() => {
     const id = setTimeout(() => {
       L(Number(localStorage.lang) || 0);
+      document.documentElement.lang =
+        languages[Number(localStorage.lang) || 0].toLowerCase();
       D(localStorage.dark === "true");
     }, 0);
     return () => clearTimeout(id);
