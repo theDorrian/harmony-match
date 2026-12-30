@@ -1,5 +1,5 @@
 # Each section maps to one scoring dimension. A pipe separates translations.
-DATA="""0Background|О себе
+DATA = """0Background|О себе
 I enjoy familiar routines|Я люблю привычный распорядок
 I like meeting new people|Я люблю новые знакомства
 I need time alone every day|Мне нужно время наедине каждый день
@@ -99,14 +99,31 @@ I set ambitious long-term goals|Я ставлю амбициозные цели
 I want to start a business|Я хочу открыть своё дело
 I prioritize home ownership|Мне важно собственное жильё
 I want to travel regularly|Я хочу регулярно путешествовать"""
+
+
 def catalog():
- out=[]
- for line in DATA.splitlines():
-  if line[0].isdigit():
-   cat=line[1:];group=int(line[0]);continue
-  sensitive=line.startswith('?')
-  line=line.lstrip('?')
-  kind=dict(zip(':=+^#!','text single multi rank number scenario'.split())).get(line[0],'scale')
-  label,*options=line.lstrip(':=+^#!').split(';')
-  out.append(dict(id=f'{len(out):02}',category=f'{len(out)//4:02}',label=cat,group=group,prompt=label,kind=kind,sensitive=sensitive,options=options))
- return out
+    out = []
+    for line in DATA.splitlines():
+        if line[0].isdigit():
+            cat = line[1:]
+            group = int(line[0])
+            continue
+        sensitive = line.startswith("?")
+        line = line.lstrip("?")
+        kind = dict(
+            zip(":=+^#!", "text single multi rank number scenario".split())
+        ).get(line[0], "scale")
+        label, *options = line.lstrip(":=+^#!").split(";")
+        out.append(
+            dict(
+                id=f"{len(out):02}",
+                category=f"{len(out) // 4:02}",
+                label=cat,
+                group=group,
+                prompt=label,
+                kind=kind,
+                sensitive=sensitive,
+                options=options,
+            )
+        )
+    return out
